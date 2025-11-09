@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>5 Exercices Arduino LCD - MODE 83</title>
+    
+    <!-- Bootstrap 5.3.0 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    
+    <style>
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --accent-color: #f093fb;
+            --success-color: #4ade80;
+            --warning-color: #fbbf24;
+            --danger-color: #f87171;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header Styling */
+        .header-section {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+
+        .header-section h1 {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .header-section .subtitle {
+            color: #6b7280;
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+
+        .header-section .badge-custom {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 10px 25px;
+            border-radius: 50px;
+            font-size: 1rem;
+            display: inline-block;
+            margin-top: 10px;
+        }
+
+        /* Exercise Card Styling */
+        .exercise-card {
+            background: white;
+            border-radius: 20px;
+            padding: 0;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            overflow: hidden;
+            border: none;
+        }
+
+        .exercise-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .exercise-header {
+            padding: 30px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .exercise-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: rgba(255, 255, 255, 0.1);
+            transform: rotate(45deg);
+        }
+
+        .exercise-header h3 {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .exercise-header .exercise-number {
+            font-size: 3rem;
+            font-weight: bold;
+            opacity: 0.3;
+            position: absolute;
+            right: 30px;
+            top: 20px;
+        }
+
+        .exercise-body {
+            padding: 30px;
+        }
+
+        .exercise-body h5 {
+            color: var(--primary-color);
+            font-weight: bold;
+            margin-top: 20px;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        .exercise-body ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .exercise-body ul li {
+            padding: 10px 0;
+            padding-left: 35px;
+            position: relative;
+            line-height: 1.6;
+        }
+
+        .exercise-body ul li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            top: 10px;
+            background: var(--success-color);
+            color: white;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .difficulty-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .difficulty-easy {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .difficulty-medium {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .difficulty-hard {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* Color schemes for exercises */
+        .exercise-1 { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .exercise-2 { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .exercise-3 { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .exercise-4 { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+        .exercise-5 { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+
+        /* Components Section */
+        .components-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .component-chip {
+            display: inline-block;
+            background: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            margin: 5px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            font-size: 0.9rem;
+        }
+
+        .component-chip i {
+            margin-right: 5px;
+            color: var(--primary-color);
+        }
+
+        /* Objectives Section */
+        .objectives-section {
+            background: linear-gradient(135deg, #667eea15, #764ba215);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        /* Footer */
+        .footer-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-top: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+
+        .footer-section h4 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .exercise-card {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .exercise-card:nth-child(1) { animation-delay: 0.1s; }
+        .exercise-card:nth-child(2) { animation-delay: 0.2s; }
+        .exercise-card:nth-child(3) { animation-delay: 0.3s; }
+        .exercise-card:nth-child(4) { animation-delay: 0.4s; }
+        .exercise-card:nth-child(5) { animation-delay: 0.5s; }
+
+        /* Filter Buttons */
+        .filter-buttons {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .filter-btn {
+            padding: 12px 30px;
+            margin: 5px;
+            border: none;
+            border-radius: 50px;
+            background: white;
+            color: var(--primary-color);
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .filter-btn:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .filter-btn.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-section h1 {
+                font-size: 2rem;
+            }
+            
+            .header-section .subtitle {
+                font-size: 1rem;
+            }
+
+            .exercise-header h3 {
+                font-size: 1.4rem;
+            }
+
+            .exercise-header .exercise-number {
+                font-size: 2rem;
+            }
+        }
+
+        /* === Bouton retour haut de page (effet Chrome multicolore) === */
+#scrollTopBtn {
+  position: fixed;
+  bottom: 40px;
+  right: 40px;
+  width: 60px;
+  height: 60px;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  z-index: 10000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  color: #fff;
+  transition: all 0.4s ease;
+  box-shadow: 0 0 25px rgba(0,0,0,0.3);
+  background: linear-gradient(135deg, #667eea, #764ba2, #f093fb, #43e97b, #38f9d7, #fa709a, #fee140);
+  background-size: 600% 600%;
+  animation: gradientFlow 8s ease infinite, pulseHalo 2s infinite;
+}
+
+/* Animation du dégradé de couleurs */
+@keyframes gradientFlow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Effet halo pulsant */
+@keyframes pulseHalo {
+  0% {
+    box-shadow: 0 0 10px rgba(255,255,255,0.3),
+                0 0 20px rgba(255,255,255,0.3),
+                0 0 40px rgba(102,126,234,0.5),
+                0 0 80px rgba(118,75,162,0.3);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(255,255,255,0.5),
+                0 0 40px rgba(240,147,251,0.7),
+                0 0 80px rgba(67,233,123,0.6),
+                0 0 120px rgba(250,112,154,0.6);
+  }
+  100% {
+    box-shadow: 0 0 10px rgba(255,255,255,0.3),
+                0 0 20px rgba(255,255,255,0.3),
+                0 0 40px rgba(102,126,234,0.5),
+                0 0 80px rgba(118,75,162,0.3);
+  }
+}
+
+/* Effet au survol */
+#scrollTopBtn:hover {
+  transform: scale(1.1) rotate(360deg);
+  transition: transform 0.8s ease;
+}
+
+/* Adaptation mobile */
+@media (max-width: 768px) {
+  #scrollTopBtn {
+    width: 45px;
+    height: 45px;
+    font-size: 1.5rem;
+    bottom: 25px;
+    right: 25px;
+  }
+}
+
+/* Chrome-specific animated scrollbar (bonus esthétique) */
+@supports selector(::-webkit-scrollbar) {
+  ::-webkit-scrollbar {
+    width: 12px;
+  }
+  ::-webkit-scrollbar-track {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #f093fb, #43e97b, #fa709a);
+    border-radius: 6px;
+    animation: gradientFlow 6s ease infinite;
+  }
+}
+
+    </style>
+</head>
+<body>
+    <div class="container main-container">
+        
+        <!-- Header Section -->
+        <div class="header-section">
+           <h1><i class="bi bi-cpu"></i> 5 Exercices Arduino LCD</h1>
+           <p class="subtitle">Programme de formation - Écran LCD 16x2</p>
+           <div class="badge-custom mb-2">
+              <i class="bi bi-building"></i> MODE 83 - Formation REMN 2025
+           </div>
+           <div class="badge-custom">
+              <i class="bi bi-calendar-event"></i>
+              <span id="currentDateTime">Chargement...</span>
+           </div>
+        </div>
+
+
+        <!-- Filter Buttons -->
+        <div class="filter-buttons">
+            <button class="filter-btn active" onclick="filterExercises('all')">
+                <i class="bi bi-grid-3x3-gap"></i> Tous les exercices
+            </button>
+            <button class="filter-btn" onclick="filterExercises('easy')">
+                <i class="bi bi-star"></i> Facile
+            </button>
+            <button class="filter-btn" onclick="filterExercises('medium')">
+                <i class="bi bi-star-fill"></i> Intermédiaire
+            </button>
+            <!-- <button class="filter-btn" onclick="filterExercises('hard')">
+                <i class="bi bi-stars"></i> Avancé
+            </button> -->
+        </div>
+
+        <!-- Exercise 1: Hello World -->
+        <div class="exercise-card" data-difficulty="easy">
+            <div class="exercise-header exercise-1">
+                <span class="exercise-number">01</span>
+                <h3><i class="bi bi-display"></i> Premier contact avec l'écran LCD</h3>
+                <span class="difficulty-badge difficulty-easy">
+                    <i class="bi bi-star"></i> Facile
+                </span>
+            </div>
+            <div class="exercise-body">
+                <h5><i class="bi bi-bullseye"></i> Objectif de l'exercice</h5>
+                <p>Découvrir le fonctionnement de base d'un écran LCD 16x2 en affichant des messages simples <br> et en utilisant les différentes fonctions de positionnement du curseur.</p>
+
+                <div class="objectives-section">
+                    <strong><i class="bi bi-check-circle"></i> Compétences à acquérir :</strong>
+                    <ul class="mt-2">
+                        <li>Initialiser correctement un écran LCD 16x2</li>
+                        <li>Comprendre le système de coordonnées (colonnes et lignes)</li>
+                        <li>Afficher du texte sur les deux lignes de l'écran</li>
+                        <li>Utiliser les fonctions de base : clear(), setCursor(), print()</li>
+                    </ul>
+                </div>
+
+                <h5><i class="bi bi-clipboard-check"></i> Consignes de réalisation</h5>
+                <ul>
+                    <li>Brancher l'écran LCD 16x2 sur l'Arduino selon le schéma fourni</li>
+                    <li>Afficher "Bonjour MODE 83" sur la première ligne de l'écran</li>
+                    <li>Afficher "Formation REMN" sur la deuxième ligne</li>
+                    <li>Faire clignoter le texte toutes les 2 secondes</li>
+                    <li>Tester différentes positions de curseur pour centrer les textes</li>
+                </ul>
+
+                <h5><i class="bi bi-trophy"></i> Critères de réussite</h5>
+                <ul>
+                    <li>L'écran LCD s'allume et affiche du texte clairement lisible</li>
+                    <li>Les deux lignes affichent correctement les messages demandés</li>
+                    <li>Le texte clignote de manière régulière et visible</li>
+                    <li>Le contraste de l'écran est bien réglé (via le potentiomètre)</li>
+                </ul>
+
+                <div class="components-section">
+                    <strong><i class="bi bi-tools"></i> Matériel nécessaire :</strong><br>
+                    <span class="component-chip"><i class="bi bi-cpu"></i> Arduino Uno R3</span>
+                    <span class="component-chip"><i class="bi bi-display"></i> LCD 16x2</span>
+                    <span class="component-chip"><i class="bi bi-circle"></i> Potentiomètre 10kΩ</span>
+                    <span class="component-chip"><i class="bi bi-lightning"></i> Résistance 220Ω</span>
+                    <span class="component-chip"><i class="bi bi-bezier2"></i> Breadboard</span>
+                    <span class="component-chip"><i class="bi bi-diagram-3"></i> Fils de connexion</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Exercise 2: Compteur avec Bouton -->
+        <div class="exercise-card" data-difficulty="easy">
+            <div class="exercise-header exercise-2">
+                <span class="exercise-number">02</span>
+                <h3><i class="bi bi-123"></i> Compteur interactif avec bouton</h3>
+                <span class="difficulty-badge difficulty-easy">
+                    <i class="bi bi-star"></i> Facile
+                </span>
+            </div>
+            <div class="exercise-body">
+                <h5><i class="bi bi-bullseye"></i> Objectif de l'exercice</h5>
+                <p>Créer un système de comptage interactif en combinant un écran LCD et un bouton poussoir. <br> 
+                    Le compteur s'incrémente à chaque pression sur le bouton.</p>
+
+                <div class="objectives-section">
+                    <strong><i class="bi bi-check-circle"></i> Compétences à acquérir :</strong>
+                    <ul class="mt-2">
+                        <li>Gérer la lecture d'un bouton poussoir avec résistance pull-up</li>
+                        <li>Implémenter un système d'anti-rebond logiciel</li>
+                        <li>Détecter les changements d'état (appui et relâchement)</li>
+                        <li>Mettre à jour dynamiquement l'affichage LCD</li>
+                        <li>Utiliser des variables pour stocker l'état du système</li>
+                    </ul>
+                </div>
+
+                <h5><i class="bi bi-clipboard-check"></i> Consignes de réalisation</h5>
+                <ul>
+                    <li>Ajouter un bouton poussoir au montage précédent (LCD déjà branché)</li>
+                    <li>Afficher "Compteur:" sur la première ligne du LCD</li>
+                    <li>Afficher la valeur du compteur sur la deuxième ligne</li>
+                    <li>Incrémenter le compteur de 1 à chaque pression sur le bouton</li>
+                    <li>Gérer l'anti-rebond pour éviter les comptages multiples</li>
+                    <li>Afficher le compteur avec un format "Valeur: XX"</li>
+                </ul>
+
+                <h5><i class="bi bi-trophy"></i> Critères de réussite</h5>
+                <ul>
+                    <li>Chaque pression sur le bouton incrémente le compteur d'exactement 1</li>
+                    <li>Aucun comptage parasite (rebonds bien gérés)</li>
+                    <li>L'affichage se met à jour instantanément après chaque pression</li>
+                    <li>Le compteur peut atteindre au minimum 99 sans problème d'affichage</li>
+                    <li>Le système est stable et répond correctement même avec des appuis rapides</li>
+                </ul>
+
+                <div class="components-section">
+                    <strong><i class="bi bi-tools"></i> Matériel nécessaire :</strong><br>
+                    <span class="component-chip"><i class="bi bi-cpu"></i> Arduino Uno R3</span>
+                    <span class="component-chip"><i class="bi bi-display"></i> LCD 16x2</span>
+                    <span class="component-chip"><i class="bi bi-toggle-on"></i> Bouton poussoir</span>
+                    <span class="component-chip"><i class="bi bi-circle"></i> Potentiomètre 10kΩ</span>
+                    <span class="component-chip"><i class="bi bi-lightning"></i> Résistance 220Ω</span>
+                    <span class="component-chip"><i class="bi bi-bezier2"></i> Breadboard</span>
+                    <span class="component-chip"><i class="bi bi-diagram-3"></i> Fils de connexion</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Exercise 3: Station Météo -->
+        <div class="exercise-card" data-difficulty="medium">
+            <div class="exercise-header exercise-3">
+                <span class="exercise-number">03</span>
+                <h3><i class="bi bi-cloud-sun"></i> Station météo avec capteurs TPM</h3>
+                <span class="difficulty-badge difficulty-medium">
+                    <i class="bi bi-star-fill"></i> Intermédiaire
+                </span>
+            </div>
+            <div class="exercise-body">
+                <h5><i class="bi bi-bullseye"></i> Objectif de l'exercice</h5>
+                <p>Développer une station météo complète qui mesure et affiche la température et l'humidité en temps réel sur un écran LCD. <br> Ajout d'icônes personnalisées et d'alertes visuelles.</p>
+
+                <div class="objectives-section">
+                    <strong><i class="bi bi-check-circle"></i> Compétences à acquérir :</strong>
+                    <ul class="mt-2">
+                        <li>Intégrer et utiliser un capteur DHT11 ou DHT22</li>
+                        <li>Installer et utiliser des bibliothèques externes (DHT sensor library)</li>
+                        <li>Créer des caractères personnalisés pour l'écran LCD</li>
+                        <li>Formater l'affichage de données numériques (température, humidité)</li>
+                        <li>Implémenter un système d'alertes basé sur des seuils</li>
+                        <li>Gérer des mises à jour périodiques de l'affichage</li>
+                    </ul>
+                </div>
+
+                <h5><i class="bi bi-clipboard-check"></i> Consignes de réalisation</h5>
+                <ul>
+                    <li>Connecter un capteur DHT11 ou DHT22 à l'Arduino</li>
+                    <li>Afficher la température en °C sur la première ligne avec une icône de thermomètre</li>
+                    <li>Afficher l'humidité en % sur la deuxième ligne avec une icône de goutte d'eau</li>
+                    <li>Créer au moins 2 caractères personnalisés (thermomètre et goutte)</li>
+                    <li>Mettre à jour les valeurs toutes les 2 secondes</li>
+                    <li>Afficher une alerte visuelle si la température dépasse 25°C ou descend sous 18°C</li>
+                    <li>Afficher une alerte si l'humidité dépasse 70% ou descend sous 30%</li>
+                </ul>
+
+                <h5><i class="bi bi-trophy"></i> Critères de réussite</h5>
+                <ul>
+                    <li>Les valeurs de température et d'humidité s'affichent correctement</li>
+                    <li>Les icônes personnalisées sont visibles et reconnaissables</li>
+                    <li>Les données se mettent à jour automatiquement toutes les 2 secondes</li>
+                    <li>Le format d'affichage est propre et lisible (ex: "T:23.5°C" et "H:65%")</li>
+                    <li>Les alertes s'affichent quand les seuils sont dépassés</li>
+                    <li>Le capteur fonctionne de manière stable sans erreurs de lecture</li>
+                </ul>
+
+                <div class="components-section">
+                    <strong><i class="bi bi-tools"></i> Matériel nécessaire :</strong><br>
+                    <span class="component-chip"><i class="bi bi-cpu"></i> Arduino Uno R3</span>
+                    <span class="component-chip"><i class="bi bi-display"></i> LCD 16x2</span>
+                    <span class="component-chip"><i class="bi bi-thermometer-half"></i> Capteur DHT11/DHT22</span>
+                    <span class="component-chip"><i class="bi bi-circle"></i> Potentiomètre 10kΩ</span>
+                    <span class="component-chip"><i class="bi bi-lightning"></i> Résistance 220Ω</span>
+                    <span class="component-chip"><i class="bi bi-lightning"></i> Résistance 10kΩ (pull-up DHT)</span>
+                    <span class="component-chip"><i class="bi bi-bezier2"></i> Breadboard</span>
+                    <span class="component-chip"><i class="bi bi-diagram-3"></i> Fils de connexion</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Exercise 4: Jeu de Réflexes -->
+        <div class="exercise-card" data-difficulty="medium">
+            <div class="exercise-header exercise-4">
+                <span class="exercise-number">04</span>
+                <h3><i class="bi bi-lightning-charge"></i> Jeu de réflexes avec système de records</h3>
+                <span class="difficulty-badge difficulty-medium">
+                    <i class="bi bi-star-fill"></i> Intermédiaire
+                </span>
+            </div>
+            <div class="exercise-body">
+                <h5><i class="bi bi-bullseye"></i> Objectif de l'exercice</h5>
+                <p>Créer un jeu où une LED s'allume aléatoirement et l'utilisateur doit appuyer le plus vite possible sur un bouton. <br> Le temps de réaction est affiché sur le LCD avec système de records pour enregistrer la meilleure performance.</p>
+
+                <div class="objectives-section">
+                    <strong><i class="bi bi-check-circle"></i> Compétences à acquérir :</strong>
+                    <ul class="mt-2">
+                        <li>Mesurer précisément des intervalles de temps avec millis()</li>
+                        <li>Générer des délais aléatoires pour le déclenchement</li>
+                        <li>Calculer et afficher un temps de réaction en millisecondes</li>
+                        <li>Implémenter un système de sauvegarde de record</li>
+                        <li>Gérer les états d'un jeu (attente, jeu actif, résultat)</li>
+                        <li>Créer une interface utilisateur interactive et claire</li>
+                        <li>Éviter la triche (détection d'appui anticipé)</li>
+                    </ul>
+                </div>
+
+                <h5><i class="bi bi-clipboard-check"></i> Consignes de réalisation</h5>
+                <ul>
+                    <li>Connecter une LED et un bouton poussoir à l'Arduino</li>
+                    <li>Au démarrage, afficher un message d'accueil avec instructions</li>
+                    <li>L'utilisateur appuie sur le bouton pour démarrer une partie</li>
+                    <li>Après un délai aléatoire (entre 2 et 5 secondes), la LED s'allume</li>
+                    <li>L'utilisateur doit appuyer le plus vite possible sur le bouton</li>
+                    <li>Afficher le temps de réaction en millisecondes sur le LCD</li>
+                    <li>Comparer avec le record et afficher "NOUVEAU RECORD!" si c'est le cas</li>
+                    <li>Enregistrer et afficher le meilleur temps (record)</li>
+                    <li>Détecter et pénaliser les appuis anticipés (avant l'allumage de la LED)</li>
+                    <li>Permettre de rejouer automatiquement après l'affichage du résultat</li>
+                </ul>
+
+                <h5><i class="bi bi-trophy"></i> Critères de réussite</h5>
+                <ul>
+                    <li>La LED s'allume après un délai vraiment aléatoire (pas prévisible)</li>
+                    <li>Le temps de réaction est mesuré avec précision (en millisecondes)</li>
+                    <li>Le record est correctement sauvegardé et affiché</li>
+                    <li>Les appuis anticipés sont détectés et signalés ("TROP TÔT!")</li>
+                    <li>L'affichage LCD est clair et guide l'utilisateur à chaque étape</li>
+                    <li>Le système distingue bien le nouveau record de l'ancien</li>
+                    <li>Le jeu peut se rejouer indéfiniment sans bug</li>
+                    <li>L'interface est intuitive et agréable à utiliser</li>
+                </ul>
+
+                <div class="components-section">
+                    <strong><i class="bi bi-tools"></i> Matériel nécessaire :</strong><br>
+                    <span class="component-chip"><i class="bi bi-cpu"></i> Arduino Uno R3</span>
+                    <span class="component-chip"><i class="bi bi-display"></i> LCD 16x2</span>
+                    <span class="component-chip"><i class="bi bi-lightbulb"></i> LED (couleur au choix)</span>
+                    <span class="component-chip"><i class="bi bi-toggle-on"></i> Bouton poussoir</span>
+                    <span class="component-chip"><i class="bi bi-lightning"></i> Résistance 220Ω (LED)</span>
+                    <span class="component-chip"><i class="bi bi-circle"></i> Potentiomètre 10kΩ</span>
+                    <span class="component-chip"><i class="bi bi-bezier2"></i> Breadboard</span>
+                    <span class="component-chip"><i class="bi bi-diagram-3"></i> Fils de connexion</span>
+                </div>
+
+                <div class="alert alert-success mt-3">
+                    <strong><i class="bi bi-trophy"></i> Challenge bonus :</strong>
+                    Ajouter un système de 3 essais consécutifs et afficher la moyenne des temps de réaction. <br> Ou bien créer différents niveaux de difficulté avec des délais aléatoires plus courts pour les niveaux avancés !
+                </div>
+            </div>
+        </div>
+
+        <!-- Exercise 5: Générateur de Messages -->
+        <div class="exercise-card" data-difficulty="easy">
+            <div class="exercise-header exercise-5">
+                <span class="exercise-number">05</span>
+                <h3><i class="bi bi-chat-quote"></i> Générateur de messages aléatoires</h3>
+                <span class="difficulty-badge difficulty-easy">
+                    <i class="bi bi-star"></i> Facile
+                </span>
+            </div>
+            <div class="exercise-body">
+                <h5><i class="bi bi-bullseye"></i> Objectif de l'exercice</h5>
+                <p>Créer un générateur de citations motivantes aléatoires qui s'affichent sur l'écran LCD à chaque pression sur un bouton. <br>
+                     Le système comprend un compteur de messages et une animation de transition.</p>
+
+                <div class="objectives-section">
+                    <strong><i class="bi bi-check-circle"></i> Compétences à acquérir :</strong>
+                    <ul class="mt-2">
+                        <li>Gérer des tableaux de chaînes de caractères (String arrays)</li>
+                        <li>Utiliser la génération de nombres aléatoires avec random() et randomSeed()</li>
+                        <li>Combiner plusieurs tableaux pour créer des messages complets</li>
+                        <li>Implémenter un compteur qui s'incrémente</li>
+                        <li>Créer des animations simples sur l'écran LCD (défilement)</li>
+                        <li>Gérer l'affichage multi-lignes avec positionnement précis</li>
+                        <li>Utiliser INPUT_PULLUP pour la lecture d'un bouton</li>
+                    </ul>
+                </div>
+
+                <h5><i class="bi bi-clipboard-check"></i> Consignes de réalisation</h5>
+                <ul>
+                    <li>Connecter un bouton poussoir et un écran LCD 16x2 à l'Arduino</li>
+                    <li>Créer 2 tableaux de 10 messages chacun (ligne 1 et ligne 2)</li>
+                    <li>Au démarrage, afficher un message d'accueil : "Citation du Jour" / "Appuyer bouton!"</li>
+                    <li>À chaque pression sur le bouton, sélectionner aléatoirement un message</li>
+                    <li>Afficher la première partie du message sur la ligne 1 du LCD</li>
+                    <li>Afficher la suite du message sur la ligne 2 du LCD</li>
+                    <li>Afficher un compteur dans le coin supérieur droit (format "#X")</li>
+                    <li>Créer une animation de transition avant chaque nouveau message</li>
+                    <li>L'animation doit inclure un effet de défilement et un message "Chargement"</li>
+                    <li>Utiliser la résistance pull-up interne de l'Arduino pour le bouton (INPUT_PULLUP)</li>
+                </ul>
+
+                <h5><i class="bi bi-trophy"></i> Critères de réussite</h5>
+                <ul>
+                    <li>L'écran affiche correctement le message d'accueil au démarrage</li>
+                    <li>Chaque pression sur le bouton génère un nouveau message aléatoire</li>
+                    <li>Le compteur s'incrémente correctement (de 1 à 10, puis continue)</li>
+                    <li>Les messages sont vraiment aléatoires (utilisation correcte de randomSeed)</li>
+                    <li>L'animation de transition est fluide et visible</li>
+                    <li>Les deux lignes du message sont bien alignées et lisibles</li>
+                    <li>Le bouton répond sans rebonds (pas de comptages multiples)</li>
+                    <li>Le système peut afficher au moins 20 messages consécutifs sans bug</li>
+                </ul>
+
+                <div class="components-section">
+                    <strong><i class="bi bi-tools"></i> Matériel nécessaire :</strong><br>
+                    <span class="component-chip"><i class="bi bi-cpu"></i> Arduino Uno R3</span>
+                    <span class="component-chip"><i class="bi bi-display"></i> LCD 16x2</span>
+                    <span class="component-chip"><i class="bi bi-toggle-on"></i> Bouton poussoir</span>
+                    <span class="component-chip"><i class="bi bi-circle"></i> Potentiomètre 10kΩ</span>
+                    <span class="component-chip"><i class="bi bi-lightning"></i> Résistance 220Ω</span>
+                    <span class="component-chip"><i class="bi bi-bezier2"></i> Breadboard</span>
+                    <span class="component-chip"><i class="bi bi-diagram-3"></i> Fils de connexion</span>
+                </div>
+
+                <div class="alert alert-success mt-3">
+                    <strong><i class="bi bi-lightbulb"></i> Astuce de personnalisation :</strong>
+                    Vous pouvez créer vos propres messages motivants, humoristiques ou inspirants ! <br>
+                     Assurez-vous simplement que chaque message ne dépasse pas 16 caractères par ligne pour un affichage optimal sur le LCD 16x2.
+                </div>
+
+                <div class="alert alert-warning mt-3">
+                    <strong><i class="bi bi-exclamation-triangle"></i> Attention aux limites d'affichage :</strong>
+                    Si vous ajoutez un compteur en haut à droite (positions 14-15), <br>
+                     la ligne 1 ne peut contenir que 13 caractères maximum pour le message. <br>
+                      Testez bien vos messages pour éviter les textes tronqués !
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer Section -->
+        <div class="footer-section">
+            <h4><i class="bi bi-info-circle"></i> Informations complémentaires</h4>
+            <div class="row text-start mt-4">
+                <div class="col-md-4">
+                    <h5><i class="bi bi-book"></i> Documentation</h5>
+                    <p>Chaque exercice est accompagné de sa documentation technique complète, <br>
+                         de schémas de branchement détaillés et de guides de dépannage.</p>
+                </div>
+                <div class="col-md-4">
+                    <h5><i class="bi bi-clock-history"></i> Durée estimée</h5>
+                    <ul>
+                        <li>Exercice 1 : 1-2 heures</li>
+                        <li>Exercice 2 : 2-3 heures</li>
+                        <li>Exercice 3 : 3-4 heures</li>
+                        <li>Exercice 4 : 2-3 heures (Jeu de réflexes)</li>
+                        <li>Exercice 5 : 2-3 heures (Générateur de messages)</li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5><i class="bi bi-trophy"></i> Validation</h5>
+                    <p>Chaque exercice doit être validé par le formateur avant de passer au suivant. <br> Une démonstration complète du fonctionnement est requise.</p>
+                </div>
+            </div>
+            
+            <hr class="my-4">
+            
+            <div class="row">
+                <div class="col-md-12">
+                    <h5><i class="bi bi-lightbulb"></i> Conseils pédagogiques</h5>
+                    <div class="alert alert-warning mt-3">
+                        <ul class="mb-0 text-start">
+                            <li><strong>Testez d'abord sur Tinkercad :</strong> Tous ces exercices peuvent être simulés sur Tinkercad avant le montage physique</li>
+                            <li><strong>Vérifiez les branchements :</strong> Double-vérifiez tous les branchements avant d'alimenter l'Arduino</li>
+                            <li><strong>Commentez votre code :</strong> Ajoutez des commentaires pour expliquer chaque section importante</li>
+                            <li><strong>Testez progressivement :</strong> Ne créez pas tout d'un coup, testez chaque fonctionnalité séparément</li>
+                            <li><strong>Gérez les limites :</strong> N'oubliez pas que le LCD 16x2 a des limites d'affichage strictes</li>
+                            <li><strong>Demandez de l'aide :</strong> N'hésitez pas à solliciter le formateur en cas de blocage</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-4">
+
+            <p class="text-muted mb-0">
+                <strong>MODE 83</strong> - Centre de formation en médiation numérique<br>
+                Programme REMN 2025 - Arduino et écrans LCD<br>
+                <i class="bi bi-geo-alt"></i> Draguignan, France<br>
+                <small>Dernière mise à jour : Novembre 2025</small>
+            </p>
+        </div>
+
+    </div>
+
+    <!-- Bouton retour en haut -->
+    <button id="scrollTopBtn" title="Remonter en haut" aria-label="Bouton pour remonter en haut de la page au clic">
+       <i class="bi bi-arrow-up-short"></i>
+    </button>
+
+
+    <!-- Bootstrap 5.3.0 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script>
+        // Filter exercises by difficulty
+        function filterExercises(difficulty) {
+            const cards = document.querySelectorAll('.exercise-card');
+            const buttons = document.querySelectorAll('.filter-btn');
+            
+            // Update active button
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Filter cards
+            cards.forEach(card => {
+                if (difficulty === 'all') {
+                    card.style.display = 'block';
+                } else {
+                    const cardDifficulty = card.getAttribute('data-difficulty');
+                    card.style.display = cardDifficulty === difficulty ? 'block' : 'none';
+                }
+            });
+        }
+
+        // Smooth scroll on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add scroll reveal effect
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, {
+                threshold: 0.1
+            });
+
+            document.querySelectorAll('.exercise-card').forEach(card => {
+                observer.observe(card);
+            });
+
+            // Add click event to exercise cards for expansion
+            document.querySelectorAll('.exercise-card').forEach(card => {
+                const header = card.querySelector('.exercise-header');
+                header.style.cursor = 'pointer';
+                
+                header.addEventListener('click', function() {
+                    card.classList.toggle('expanded');
+                    
+                    // Smooth scroll to card
+                    card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                });
+            });
+
+            // Add tooltips
+            const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            const tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+
+            // Print button functionality
+            const printBtn = document.createElement('button');
+            printBtn.innerHTML = '<i class="bi bi-printer"></i> Imprimer les exercices';
+            printBtn.className = 'btn btn-primary btn-lg d-print-none';
+            printBtn.style.position = 'fixed';
+            printBtn.style.bottom = '30px';
+            printBtn.style.right = '30px';
+            printBtn.style.borderRadius = '50px';
+            printBtn.style.padding = '15px 30px';
+            printBtn.style.boxShadow = '0 10px 30px rgba(0,0,0,0.3)';
+            printBtn.style.zIndex = '9999';
+            printBtn.onclick = function() {
+                window.print();
+            };
+            document.body.appendChild(printBtn);
+
+            // Add animation on scroll
+            window.addEventListener('scroll', function() {
+                const scrolled = window.pageYOffset;
+                const parallax = document.querySelector('.header-section');
+                if (parallax) {
+                    parallax.style.transform = 'translateY(' + scrolled * 0.3 + 'px)';
+                }
+            });
+
+            // Counter animation for exercise numbers
+            const exerciseNumbers = document.querySelectorAll('.exercise-number');
+            exerciseNumbers.forEach((num, index) => {
+                num.style.animation = `fadeIn 1s ease-out ${index * 0.2}s forwards`;
+            });
+        });
+
+        // Add fade-in animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeIn {
+                from {
+                    opacity: 0;
+                    transform: scale(0.8);
+                }
+                to {
+                    opacity: 0.3;
+                    transform: scale(1);
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+
+    <script>
+  // === Affichage automatique de la date et de l'heure en français ===
+  document.addEventListener('DOMContentLoaded', function () {
+    const dateTimeElement = document.getElementById('currentDateTime');
+
+    function updateDateTime() {
+      // Options de formatage en français
+      const options = {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      };
+      // Génération de la date et heure actuelles
+      const now = new Date().toLocaleDateString('fr-FR', options);
+      // Mise à jour dans le badge
+      dateTimeElement.textContent = now.charAt(0).toUpperCase() + now.slice(1);
+    }
+
+    // Mise à jour immédiate et répétée chaque seconde
+    updateDateTime();
+    setInterval(updateDateTime, 1000);
+  });
+</script>
+
+<script>
+  // === Bouton retour haut de page ===
+  const scrollTopBtn = document.getElementById("scrollTopBtn");
+
+  // Afficher le bouton après un certain défilement
+  window.addEventListener("scroll", () => {
+    if (window.scrollY > 300) {
+      scrollTopBtn.style.display = "flex";
+    } else {
+      scrollTopBtn.style.display = "none";
+    }
+  });
+
+  // Défilement doux jusqu’en haut
+  scrollTopBtn.addEventListener("click", () => {
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
+  });
+</script>
+
+
+</body>
+</html>
